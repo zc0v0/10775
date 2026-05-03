@@ -17,12 +17,12 @@ public class GameFrame extends JFrame {
 
     private static final int TOOL_START_X = 50;
     private static final int TOOL_START_Y = 450;
-    private static final int TOOL_WIDTH = 120;
-    private static final int TOOL_HEIGHT = 80;
-    private static final int TOOL_SPACING = 20;
+    private static final int TOOL_WIDTH = 150;
+    private static final int TOOL_HEIGHT = 90;
+    private static final int TOOL_SPACING = 15;
 
     private static final int WOOD_X = 100;
-    private static final int WOOD_Y = 100;
+    private static final int WOOD_Y = 80;
     private static final int WOOD_WIDTH = 400;
     private static final int WOOD_HEIGHT = 200;
 
@@ -55,47 +55,69 @@ public class GameFrame extends JFrame {
     private JPanel createControlPanel() {
         JPanel panel = new JPanel();
         panel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 10));
-        panel.setBackground(new Color(240, 230, 210));
+        panel.setBackground(new Color(248, 244, 235));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         sandButton = new JButton("打磨木材 (Space)");
         sandButton.setFont(new Font("SansSerif", Font.BOLD, 14));
-        sandButton.setPreferredSize(new Dimension(180, 40));
+        sandButton.setPreferredSize(new Dimension(200, 45));
         sandButton.setToolTipText("使用当前选中的工具打磨木材");
+        sandButton.setFocusPainted(false);
+        sandButton.setBorderPainted(false);
+        sandButton.setOpaque(true);
+        sandButton.setBackground(new Color(139, 90, 43));
+        sandButton.setForeground(Color.WHITE);
+        sandButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         restartButton = new JButton("重新开始");
         restartButton.setFont(new Font("SansSerif", Font.BOLD, 14));
-        restartButton.setPreferredSize(new Dimension(120, 40));
+        restartButton.setPreferredSize(new Dimension(130, 45));
+        restartButton.setFocusPainted(false);
+        restartButton.setBorderPainted(false);
+        restartButton.setOpaque(true);
+        restartButton.setBackground(new Color(70, 130, 180));
+        restartButton.setForeground(Color.WHITE);
+        restartButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        statusLabel = new JLabel("游戏状态: 进行中");
+        statusLabel = new JLabel("● 游戏状态: 进行中");
         statusLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
-        statusLabel.setForeground(new Color(0, 100, 0));
+        statusLabel.setForeground(new Color(46, 204, 113));
 
-        messageArea = new JTextArea(3, 40);
-        messageArea.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        messageArea = new JTextArea(3, 50);
+        messageArea.setFont(new Font("SansSerif", Font.PLAIN, 13));
         messageArea.setEditable(false);
-        messageArea.setBackground(new Color(250, 245, 235));
-        messageArea.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
-        messageArea.setText("欢迎来到侘寂风家具游戏！点击下方工具选择，然后点击打磨按钮或按空格键。\n提示：不同工具对不同缺陷有不同效果，注意观察应力极限！");
+        messageArea.setBackground(new Color(250, 248, 242));
+        messageArea.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(180, 160, 130)),
+            BorderFactory.createEmptyBorder(5, 8, 5, 8)
+        ));
+        messageArea.setLineWrap(true);
+        messageArea.setWrapStyleWord(true);
+        messageArea.setText("欢迎来到侘寂风家具游戏！\n🎮 操作指南：点击下方工具箱选择工具（或按数字键1-5），然后点击「打磨木材」按钮或按空格键进行打磨。点击木材上的缺陷可以直接修复。\n💡 提示：不同工具对不同缺陷有不同效果，注意观察应力极限！");
 
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 5));
         buttonPanel.setOpaque(false);
         buttonPanel.add(sandButton);
         buttonPanel.add(restartButton);
+        buttonPanel.add(Box.createHorizontalStrut(30));
         buttonPanel.add(statusLabel);
 
         panel.setLayout(new BorderLayout());
         panel.add(buttonPanel, BorderLayout.NORTH);
-        panel.add(new JScrollPane(messageArea), BorderLayout.CENTER);
+        panel.add(new JScrollPane(messageArea, 
+            JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, 
+            JScrollPane.HORIZONTAL_SCROLLBAR_NEVER), BorderLayout.CENTER);
 
         return panel;
     }
 
     private void createMenuBar() {
         JMenuBar menuBar = new JMenuBar();
+        menuBar.setBackground(new Color(245, 240, 230));
 
         JMenu gameMenu = new JMenu("游戏");
         gameMenu.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        gameMenu.setForeground(new Color(100, 70, 40));
 
         JMenuItem restartMenuItem = new JMenuItem("重新开始", 'R');
         restartMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_R, InputEvent.CTRL_MASK));
@@ -111,6 +133,7 @@ public class GameFrame extends JFrame {
 
         JMenu helpMenu = new JMenu("帮助");
         helpMenu.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        helpMenu.setForeground(new Color(100, 70, 40));
 
         JMenuItem helpMenuItem = new JMenuItem("游戏说明", 'H');
         helpMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0));
@@ -131,8 +154,28 @@ public class GameFrame extends JFrame {
 
     private void addEventListeners() {
         sandButton.addActionListener(e -> performSanding());
+        sandButton.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                sandButton.setBackground(new Color(160, 110, 60));
+            }
+            @Override
+            public void mouseExited(MouseEvent e) {
+                sandButton.setBackground(new Color(139, 90, 43));
+            }
+        });
 
         restartButton.addActionListener(e -> restartGame());
+        restartButton.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                restartButton.setBackground(new Color(90, 150, 200));
+            }
+            @Override
+            public void mouseExited(MouseEvent e) {
+                restartButton.setBackground(new Color(70, 130, 180));
+            }
+        });
 
         gamePanel.addMouseListener(new MouseAdapter() {
             @Override
@@ -210,7 +253,7 @@ public class GameFrame extends JFrame {
                 Math.pow(x - defectX, 2) + Math.pow(y - defectY, 2)
             );
 
-            if (distance <= size + 10) {
+            if (distance <= size + 15) {
                 return defect;
             }
         }
@@ -224,10 +267,10 @@ public class GameFrame extends JFrame {
             gameLogic.setSelectedTool(tool);
             
             if (tool.isUsable()) {
-                appendMessage("已选择工具: " + tool.getName() + 
-                    (tool.getAngle() > 0 ? " (角度: " + (int)tool.getAngle() + "°)" : ""));
+                String angleInfo = tool.getAngle() > 0 ? " (角度: " + (int)tool.getAngle() + "°)" : "";
+                appendMessage("🔧 已选择工具: " + tool.getName() + angleInfo);
             } else {
-                appendMessage("警告: " + tool.getName() + " 已损坏，无法使用！请选择其他工具。");
+                appendMessage("⚠ 警告: " + tool.getName() + " 已损坏，无法使用！请选择其他工具。");
             }
             
             updateUI();
@@ -237,28 +280,39 @@ public class GameFrame extends JFrame {
 
     private void performSanding() {
         if (gameLogic.getGameState() != GameState.IN_PROGRESS) {
-            appendMessage("游戏已结束，请点击'重新开始'继续游戏。");
+            appendMessage("⏹ 游戏已结束，请点击「重新开始」继续游戏。");
             return;
         }
 
         Tool selectedTool = gameLogic.getSelectedTool();
         if (selectedTool == null) {
-            appendMessage("请先选择一个工具！");
+            appendMessage("❓ 请先选择一个工具！点击下方工具箱或按数字键1-5选择。");
             return;
         }
 
         if (!selectedTool.isUsable()) {
-            appendMessage(selectedTool.getName() + " 已损坏！请选择其他工具。");
+            appendMessage("⚠ " + selectedTool.getName() + " 已损坏！请选择其他工具。");
             return;
         }
 
+        gamePanel.triggerSandAnimation();
         gameLogic.performSanding();
         
         Wood wood = gameLogic.getCurrentWood();
+        double stressIncrease = selectedTool.calculateStressIncrease(wood);
         String precisionText = String.format("打磨精度: %.2f", wood.getSandingPrecision());
-        appendMessage("使用 " + selectedTool.getName() + " 打磨木材。" +
-            " 应力增加: +" + String.format("%.1f", selectedTool.calculateStressIncrease(wood)) +
-            " | " + precisionText);
+        
+        String stressColor;
+        if (wood.getCurrentStress() < 50) {
+            stressColor = "🟢";
+        } else if (wood.getCurrentStress() < 80) {
+            stressColor = "🟡";
+        } else {
+            stressColor = "🔴";
+        }
+        
+        appendMessage(stressColor + " 使用「" + selectedTool.getName() + "」打磨木材 | " +
+            "应力 +" + String.format("%.1f", stressIncrease) + " | " + precisionText);
 
         checkGameEnd();
         updateUI();
@@ -267,36 +321,37 @@ public class GameFrame extends JFrame {
 
     private void repairDefect(WoodDefect defect) {
         if (gameLogic.getGameState() != GameState.IN_PROGRESS) {
-            appendMessage("游戏已结束，请点击'重新开始'继续游戏。");
+            appendMessage("⏹ 游戏已结束，请点击「重新开始」继续游戏。");
             return;
         }
 
         Tool selectedTool = gameLogic.getSelectedTool();
         if (selectedTool == null) {
-            appendMessage("请先选择一个工具！");
+            appendMessage("❓ 请先选择一个工具！点击下方工具箱或按数字键1-5选择。");
             return;
         }
 
         if (!selectedTool.isUsable()) {
-            appendMessage(selectedTool.getName() + " 已损坏！请选择其他工具。");
+            appendMessage("⚠ " + selectedTool.getName() + " 已损坏！请选择其他工具。");
             return;
         }
 
+        gamePanel.triggerSandAnimation();
         boolean isEffective = selectedTool.isEffectiveAgainst(defect);
         gameLogic.repairDefect(defect);
 
         if (isEffective) {
-            appendMessage("使用 " + selectedTool.getName() + 
-                " 有效修复 " + defect.getName() + 
+            appendMessage("✅ 使用「" + selectedTool.getName() + 
+                "」有效修复 " + defect.getName() + 
                 " (进度: " + (int)defect.getRepairPercentage() + "%)");
         } else {
-            appendMessage("使用 " + selectedTool.getName() + 
-                " 修复 " + defect.getName() + 
+            appendMessage("❌ 使用「" + selectedTool.getName() + 
+                "」修复 " + defect.getName() + 
                 " 效果不佳，建议更换工具 (进度: " + (int)defect.getRepairPercentage() + "%)");
         }
 
         if (defect.isRepaired()) {
-            appendMessage("✓ " + defect.getName() + " 已完全修复！");
+            appendMessage("🎉 " + defect.getName() + " 已完全修复！");
         }
 
         checkGameEnd();
@@ -308,33 +363,35 @@ public class GameFrame extends JFrame {
         GameState state = gameLogic.getGameState();
         
         if (state == GameState.WON) {
-            appendMessage("\n============================================");
-            appendMessage("🎉 恭喜！你成功打造了极致的自然躺椅！");
-            appendMessage("   总操作次数: " + gameLogic.getMoveCount());
-            appendMessage("   木材最终应力: " + String.format("%.1f", 
+            appendMessage("\n════════════════════════════════════════════");
+            appendMessage("🎉🎉🎉 恭喜！你成功打造了极致的自然躺椅！🎉🎉🎉");
+            appendMessage("   📊 总操作次数: " + gameLogic.getMoveCount() + " 次");
+            appendMessage("   📐 木材最终应力: " + String.format("%.1f", 
                 gameLogic.getCurrentWood().getCurrentStress()) + "/100.0");
-            appendMessage("============================================");
+            appendMessage("   🏆 品质评级: ★★★★★ (完美)");
+            appendMessage("════════════════════════════════════════════");
             
-            statusLabel.setText("游戏状态: 恭喜完成!");
+            statusLabel.setText("★ 游戏状态: 恭喜完成!");
             statusLabel.setForeground(new Color(0, 150, 0));
             
         } else if (state == GameState.LOST) {
-            appendMessage("\n============================================");
-            appendMessage("💥 木材应力过大，发生了崩断！");
-            appendMessage("   操作次数: " + gameLogic.getMoveCount());
-            appendMessage("   提示：注意控制加工顺序，合理使用工具！");
-            appendMessage("============================================");
+            appendMessage("\n════════════════════════════════════════════");
+            appendMessage("💥💥💥 木材应力过大，发生了崩断！💥💥💥");
+            appendMessage("   📊 操作次数: " + gameLogic.getMoveCount() + " 次");
+            appendMessage("   💡 提示：注意控制加工顺序，合理使用工具！");
+            appendMessage("      建议：先修复缺陷可以减少打磨时的应力增加。");
+            appendMessage("════════════════════════════════════════════");
             
-            statusLabel.setText("游戏状态: 木材崩断!");
+            statusLabel.setText("✗ 游戏状态: 木材崩断!");
             statusLabel.setForeground(new Color(200, 0, 0));
         }
     }
 
     private void restartGame() {
         gameLogic.restartGame();
-        messageArea.setText("游戏已重新开始！点击下方工具选择，然后点击打磨按钮或按空格键。\n提示：不同工具对不同缺陷有不同效果，注意观察应力极限！");
-        statusLabel.setText("游戏状态: 进行中");
-        statusLabel.setForeground(new Color(0, 100, 0));
+        messageArea.setText("🎮 游戏已重新开始！\n操作指南：点击下方工具箱选择工具（或按数字键1-5），然后点击「打磨木材」按钮或按空格键进行打磨。点击木材上的缺陷可以直接修复。\n💡 提示：不同工具对不同缺陷有不同效果，注意观察应力极限！");
+        statusLabel.setText("● 游戏状态: 进行中");
+        statusLabel.setForeground(new Color(46, 204, 113));
         updateUI();
         gamePanel.requestFocusInWindow();
     }
@@ -346,24 +403,25 @@ public class GameFrame extends JFrame {
             "在木材应力崩断之前，将原木加工至完美的舒适曲率（95.0），\n" +
             "同时修复所有缺陷（树结和开裂木纹），打造极致的自然躺椅。\n\n" +
             "【操作说明】\n" +
-            "- 点击工具栏选择工具（或按数字键1-5）\n" +
-            "- 点击'打磨木材'按钮或按空格键进行打磨\n" +
-            "- 直接点击木材上的缺陷进行修复\n" +
-            "- 按 Ctrl+R 重新开始游戏\n\n" +
+            "• 点击工具栏选择工具（或按数字键1-5）\n" +
+            "• 点击「打磨木材」按钮或按空格键进行打磨\n" +
+            "• 直接点击木材上的缺陷进行修复\n" +
+            "• 按 Ctrl+R 重新开始游戏\n\n" +
             "【工具说明】\n" +
-            "1. 小角度凿子 (15°): 对开裂木纹效果好\n" +
-            "2. 中角度凿子 (45°): 对树结效果好\n" +
-            "3. 大角度凿子 (75°): 对树结效果好\n" +
-            "4. 细砂纸: 高精度，对开裂木纹有效\n" +
-            "5. 粗砂纸: 低精度，但效率高\n\n" +
+            "1. 小角度凿子 (15°): 对开裂木纹效果好 🟦\n" +
+            "2. 中角度凿子 (45°): 对树结效果好 🟧\n" +
+            "3. 大角度凿子 (75°): 对树结效果好 🟧\n" +
+            "4. 细砂纸: 高精度，对开裂木纹有效 🟦\n" +
+            "5. 粗砂纸: 低精度，但效率高 ⚪\n\n" +
             "【缺陷说明】\n" +
-            "- 树结 (深褐色圆形): 中/大角度凿子更有效\n" +
-            "- 开裂木纹 (黑色裂纹): 小角度凿子/细砂纸更有效\n\n" +
+            "• 树结 (深褐色圆形 🟤): 中/大角度凿子更有效\n" +
+            "• 开裂木纹 (黑色裂纹 ⚫): 小角度凿子/细砂纸更有效\n\n" +
             "【策略提示】\n" +
             "1. 先修复缺陷可以减少打磨时的应力增加\n" +
             "2. 合理安排加工顺序，避免应力快速累积\n" +
             "3. 注意工具的耐用度，及时更换工具\n" +
-            "4. 应力极限达到100时游戏失败";
+            "4. 应力极限达到100时游戏失败 ❌\n" +
+            "5. 应力超过70时会闪烁警告 ⚠️";
 
         JOptionPane.showMessageDialog(this, helpMessage, 
             "游戏帮助", JOptionPane.INFORMATION_MESSAGE);
@@ -372,15 +430,18 @@ public class GameFrame extends JFrame {
     private void showAbout() {
         String aboutMessage = 
             "侘寂风家具 - 榫卯拼装游戏\n\n" +
-            "版本: 1.0\n\n" +
+            "版本: 2.0 (视觉优化版)\n\n" +
             "一款融合侘寂美学与木工工艺的策略游戏。\n" +
             "玩家需要通过精确的加工顺序推演，\n" +
             "在应力崩断木材前，将原木打造为完美的自然躺椅。\n\n" +
             "游戏特色:\n" +
-            "- 真实的木材应力系统\n" +
-            "- 多种工具与缺陷的克制关系\n" +
-            "- 优美的侘寂风格视觉设计\n" +
-            "- 策略性的加工顺序规划";
+            "✨ 精美的侘寂风格视觉设计\n" +
+            "🎨 流畅的打磨粒子动画效果\n" +
+            "⚠️ 应力警告闪烁提示\n" +
+            "🏆 完成时展示精美的躺椅成品\n" +
+            "📊 真实的木材应力系统\n" +
+            "🔧 多种工具与缺陷的克制关系\n" +
+            "🧠 策略性的加工顺序规划";
 
         JOptionPane.showMessageDialog(this, aboutMessage, 
             "关于游戏", JOptionPane.INFORMATION_MESSAGE);
