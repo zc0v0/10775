@@ -16,14 +16,14 @@ public class Tool {
     }
 
     public double calculateStressIncrease(Wood wood) {
-        double baseStress = 3.0;
-        double stressFromAngle = angle * 0.05;
+        double baseStress = 1.5;
+        double stressFromAngle = angle * 0.02;
         double stressMultiplier = type.getStressMultiplier();
         double defectBonus = 0;
 
         for (WoodDefect defect : wood.getDefects()) {
             if (isEffectiveAgainst(defect)) {
-                defectBonus += 1.0;
+                defectBonus += 0.5;
             }
         }
 
@@ -31,18 +31,19 @@ public class Tool {
     }
 
     public double calculateCurvatureGain(Wood wood) {
-        double baseGain = 5.0;
+        double baseGain = 12.0;
         double precisionMultiplier = type.getPrecisionMultiplier();
-        double angleBonus = angle > 0 ? (90 - angle) * 0.02 : 0.1;
+        double angleBonus = angle > 0 ? (90 - angle) * 0.05 : 0.5;
         double defectPenalty = 0;
 
         for (WoodDefect defect : wood.getDefects()) {
             if (!isEffectiveAgainst(defect)) {
-                defectPenalty += 1.0;
+                defectPenalty += 0.5;
             }
         }
 
-        return (baseGain + angleBonus) * precisionMultiplier - defectPenalty;
+        double gain = (baseGain + angleBonus) * precisionMultiplier - defectPenalty;
+        return Math.max(gain, 2.0);
     }
 
     public boolean isEffectiveAgainst(WoodDefect defect) {

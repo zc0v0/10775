@@ -21,6 +21,12 @@ public class GameFrame extends JFrame {
     private static final int TOOL_HEIGHT = 90;
     private static final int TOOL_SPACING = 15;
 
+    private static final int ITEM_START_X = 50;
+    private static final int ITEM_START_Y = 560;
+    private static final int ITEM_WIDTH = 100;
+    private static final int ITEM_HEIGHT = 60;
+    private static final int ITEM_SPACING = 12;
+
     private static final int WOOD_X = 100;
     private static final int WOOD_Y = 80;
     private static final int WOOD_WIDTH = 400;
@@ -93,7 +99,7 @@ public class GameFrame extends JFrame {
         ));
         messageArea.setLineWrap(true);
         messageArea.setWrapStyleWord(true);
-        messageArea.setText("欢迎来到侘寂风家具游戏！\n🎮 操作指南：点击下方工具箱选择工具（或按数字键1-5），然后点击「打磨木材」按钮或按空格键进行打磨。点击木材上的缺陷可以直接修复。\n💡 提示：不同工具对不同缺陷有不同效果，注意观察应力极限！");
+        messageArea.setText("🎮 欢迎来到侘寂风家具游戏！\n操作指南：点击下方工具箱选择工具（或按数字键1-5），点击道具栏使用道具（或按Q/W/E/R/T键），然后点击「打磨木材」按钮或按空格键进行打磨。点击木材上的缺陷可以直接修复。\n💡 提示：先修复缺陷可以减少应力，合理使用道具可以帮助你完成任务！");
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 5));
         buttonPanel.setOpaque(false);
@@ -199,6 +205,16 @@ public class GameFrame extends JFrame {
                     selectTool(3);
                 } else if (e.getKeyCode() == KeyEvent.VK_5) {
                     selectTool(4);
+                } else if (e.getKeyCode() == KeyEvent.VK_Q) {
+                    useItem(0);
+                } else if (e.getKeyCode() == KeyEvent.VK_W) {
+                    useItem(1);
+                } else if (e.getKeyCode() == KeyEvent.VK_E) {
+                    useItem(2);
+                } else if (e.getKeyCode() == KeyEvent.VK_R) {
+                    useItem(3);
+                } else if (e.getKeyCode() == KeyEvent.VK_T) {
+                    useItem(4);
                 }
             }
         };
@@ -212,6 +228,12 @@ public class GameFrame extends JFrame {
     }
 
     private void handleMouseClick(int x, int y) {
+        int itemIndex = getClickedItemIndex(x, y);
+        if (itemIndex >= 0) {
+            useItem(itemIndex);
+            return;
+        }
+
         int toolIndex = getClickedToolIndex(x, y);
         if (toolIndex >= 0) {
             selectTool(toolIndex);
@@ -222,6 +244,27 @@ public class GameFrame extends JFrame {
         if (defect != null && !defect.isRepaired()) {
             repairDefect(defect);
         }
+    }
+
+    private int getClickedItemIndex(int x, int y) {
+        ItemType[] itemTypes = {
+            ItemType.WOOD_SOFTENER,
+            ItemType.PRECISION_BOOST,
+            ItemType.STRESS_BUFFER,
+            ItemType.TOOL_REPAIR_KIT,
+            ItemType.CURVATURE_BOOST
+        };
+        
+        for (int i = 0; i < itemTypes.length; i++) {
+            int itemX = ITEM_START_X + i * (ITEM_WIDTH + ITEM_SPACING);
+            int itemY = ITEM_START_Y;
+            
+            if (x >= itemX && x <= itemX + ITEM_WIDTH &&
+                y >= itemY && y <= itemY + ITEM_HEIGHT) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private int getClickedToolIndex(int x, int y) {
@@ -389,10 +432,68 @@ public class GameFrame extends JFrame {
 
     private void restartGame() {
         gameLogic.restartGame();
-        messageArea.setText("🎮 游戏已重新开始！\n操作指南：点击下方工具箱选择工具（或按数字键1-5），然后点击「打磨木材」按钮或按空格键进行打磨。点击木材上的缺陷可以直接修复。\n💡 提示：不同工具对不同缺陷有不同效果，注意观察应力极限！");
+        messageArea.setText("🎮 游戏已重新开始！\n操作指南：点击下方工具箱选择工具（或按数字键1-5），点击道具栏使用道具（或按Q/W/E/R/T键），然后点击「打磨木材」按钮或按空格键进行打磨。点击木材上的缺陷可以直接修复。\n💡 提示：先修复缺陷可以减少应力，合理使用道具可以帮助你完成任务！");
         statusLabel.setText("● 游戏状态: 进行中");
         statusLabel.setForeground(new Color(46, 204, 113));
         updateUI();
+        gamePanel.requestFocusInWindow();
+    }
+
+    private void useItem(int index) {
+        if (gameLogic.getGameState() != GameState.IN_PROGRESS) {
+            appendMessage("⏹ 游戏已结束，请点击「重新开始」继续游戏。");
+            return;
+        }
+
+        ItemType[] itemTypes = {
+            ItemType.WOOD_SOFTENER,
+            ItemType.PRECISION_BOOST,
+            ItemType.STRESS_BUFFER,
+            ItemType.TOOL_REPAIR_KIT,
+            ItemType.CURVATURE_BOOST
+        };
+
+        if (index < 0 || index >= itemTypes.length) {
+            return;
+        }
+
+        ItemType type = itemTypes[index];
+        int quantity = gameLogic.getItemQuantity(type);
+        
+        if (quantity <= 0) {
+            appendMessage("⚠ 「" + type.getName() + "」已用完！");
+            return;
+        }
+
+        boolean success = gameLogic.useItem(type);
+        
+        if (success) {
+            switch (type) {
+                case WOOD_SOFTENER:
+                    appendMessage("🌿 使用「木材软化剂」- 应力减少15点！");
+                    break;
+                case PRECISION_BOOST:
+                    appendMessage("✨ 使用「精准润饰」- 接下来3次打磨曲率增益翻倍！");
+                    break;
+                case STRESS_BUFFER:
+                    appendMessage("🛡️ 使用「减压缓冲」- 接下来5次打磨应力减少50%！");
+                    break;
+                case TOOL_REPAIR_KIT:
+                    Tool selectedTool = gameLogic.getSelectedTool();
+                    if (selectedTool != null) {
+                        appendMessage("🔧 使用「工具修复剂」- 「" + selectedTool.getName() + "」已修复！");
+                    }
+                    break;
+                case CURVATURE_BOOST:
+                    appendMessage("🎯 使用「曲率增幅」- 舒适度曲率立即增加10点！");
+                    checkGameEnd();
+                    break;
+            }
+            updateUI();
+        } else {
+            appendMessage("❌ 无法使用「" + type.getName() + "」！");
+        }
+        
         gamePanel.requestFocusInWindow();
     }
 
@@ -406,6 +507,7 @@ public class GameFrame extends JFrame {
             "• 点击工具栏选择工具（或按数字键1-5）\n" +
             "• 点击「打磨木材」按钮或按空格键进行打磨\n" +
             "• 直接点击木材上的缺陷进行修复\n" +
+            "• 点击道具栏使用道具（或按Q/W/E/R/T键）\n" +
             "• 按 Ctrl+R 重新开始游戏\n\n" +
             "【工具说明】\n" +
             "1. 小角度凿子 (15°): 对开裂木纹效果好 🟦\n" +
@@ -413,15 +515,22 @@ public class GameFrame extends JFrame {
             "3. 大角度凿子 (75°): 对树结效果好 🟧\n" +
             "4. 细砂纸: 高精度，对开裂木纹有效 🟦\n" +
             "5. 粗砂纸: 低精度，但效率高 ⚪\n\n" +
+            "【道具说明】\n" +
+            "Q. 🌿 木材软化剂: 立即减少应力15点\n" +
+            "W. ✨ 精准润饰: 接下来3次打磨曲率增益翻倍\n" +
+            "E. 🛡️ 减压缓冲: 接下来5次打磨应力减少50%\n" +
+            "R. 🔧 工具修复剂: 恢复当前选中工具的耐用度\n" +
+            "T. 🎯 曲率增幅: 立即增加舒适度曲率10点\n\n" +
             "【缺陷说明】\n" +
             "• 树结 (深褐色圆形 🟤): 中/大角度凿子更有效\n" +
             "• 开裂木纹 (黑色裂纹 ⚫): 小角度凿子/细砂纸更有效\n\n" +
             "【策略提示】\n" +
             "1. 先修复缺陷可以减少打磨时的应力增加\n" +
             "2. 合理安排加工顺序，避免应力快速累积\n" +
-            "3. 注意工具的耐用度，及时更换工具\n" +
-            "4. 应力极限达到100时游戏失败 ❌\n" +
-            "5. 应力超过70时会闪烁警告 ⚠️";
+            "3. 注意工具的耐用度，及时使用工具修复剂\n" +
+            "4. 合理使用道具可以大幅提高成功率\n" +
+            "5. 应力极限达到100时游戏失败 ❌\n" +
+            "6. 应力超过70时会闪烁警告 ⚠️";
 
         JOptionPane.showMessageDialog(this, helpMessage, 
             "游戏帮助", JOptionPane.INFORMATION_MESSAGE);

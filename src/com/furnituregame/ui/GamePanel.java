@@ -18,6 +18,12 @@ public class GamePanel extends JPanel {
     private static final int WOOD_WIDTH = 400;
     private static final int WOOD_HEIGHT = 200;
     
+    private static final int ITEM_START_X = 50;
+    private static final int ITEM_START_Y = 560;
+    private static final int ITEM_WIDTH = 100;
+    private static final int ITEM_HEIGHT = 60;
+    private static final int ITEM_SPACING = 12;
+    
     private List<Particle> particles;
     private Random random;
     private boolean showSandAnimation;
@@ -191,7 +197,9 @@ public class GamePanel extends JPanel {
             drawParticles(g2d);
             drawStatusBars(g2d);
             drawTools(g2d);
+            drawItems(g2d);
             drawGameInfo(g2d);
+            drawActiveBuffs(g2d);
         }
     }
 
@@ -870,6 +878,145 @@ public class GamePanel extends JPanel {
         g2d.fillRect(x + 20, lineY - 10, 14, 14);
         g2d.setColor(new Color(60, 60, 60));
         g2d.drawString("- 已选中工具", x + 42, lineY);
+    }
+
+    private void drawItems(Graphics2D g2d) {
+        g2d.setColor(new Color(139, 69, 19));
+        g2d.setFont(new Font("SansSerif", Font.BOLD, 14));
+        g2d.drawString("道具栏 (点击使用，或按Q/W/E/R/T键)", ITEM_START_X, ITEM_START_Y - 10);
+
+        ItemType[] itemTypes = {
+            ItemType.WOOD_SOFTENER,
+            ItemType.PRECISION_BOOST,
+            ItemType.STRESS_BUFFER,
+            ItemType.TOOL_REPAIR_KIT,
+            ItemType.CURVATURE_BOOST
+        };
+
+        for (int i = 0; i < itemTypes.length; i++) {
+            ItemType type = itemTypes[i];
+            int quantity = gameLogic.getItemQuantity(type);
+            int x = ITEM_START_X + i * (ITEM_WIDTH + ITEM_SPACING);
+            int y = ITEM_START_Y;
+
+            Color bgColor;
+            if (quantity > 0) {
+                bgColor = getItemColor(type);
+            } else {
+                bgColor = new Color(180, 180, 180);
+            }
+
+            GradientPaint itemGradient = new GradientPaint(
+                x, y, bgColor,
+                x, y + ITEM_HEIGHT, darkerColor(bgColor, 0.85f)
+            );
+            g2d.setPaint(itemGradient);
+            g2d.fillRoundRect(x, y, ITEM_WIDTH, ITEM_HEIGHT, 10, 10);
+
+            g2d.setColor(new Color(80, 80, 80));
+            g2d.setStroke(new BasicStroke(2));
+            g2d.drawRoundRect(x, y, ITEM_WIDTH, ITEM_HEIGHT, 10, 10);
+
+            g2d.setFont(new Font("SansSerif", Font.BOLD, 24));
+            FontMetrics fm = g2d.getFontMetrics();
+            String icon = type.getIcon();
+            g2d.setColor(quantity > 0 ? Color.WHITE : Color.GRAY);
+            g2d.drawString(icon, x + ITEM_WIDTH/2 - fm.stringWidth(icon)/2, y + 35);
+
+            g2d.setFont(new Font("SansSerif", Font.BOLD, 10));
+            fm = g2d.getFontMetrics();
+            String name = type.getName();
+            if (name.length() > 6) {
+                name = name.substring(0, 6);
+            }
+            g2d.setColor(quantity > 0 ? new Color(240, 240, 240) : Color.GRAY);
+            g2d.drawString(name, x + ITEM_WIDTH/2 - fm.stringWidth(name)/2, y + 50);
+
+            g2d.setFont(new Font("SansSerif", Font.BOLD, 12));
+            fm = g2d.getFontMetrics();
+            String qtyText = "x" + quantity;
+            g2d.setColor(quantity > 0 ? new Color(255, 255, 200) : Color.GRAY);
+            g2d.drawString(qtyText, x + ITEM_WIDTH - fm.stringWidth(qtyText) - 5, y + ITEM_HEIGHT - 5);
+
+            g2d.setColor(new Color(70, 70, 70));
+            g2d.setFont(new Font("SansSerif", Font.PLAIN, 9));
+            String keyText = "[" + (char)('Q' + i) + "]";
+            g2d.drawString(keyText, x + 3, y + ITEM_HEIGHT - 3);
+        }
+    }
+
+    private Color getItemColor(ItemType type) {
+        switch (type) {
+            case WOOD_SOFTENER:
+                return new Color(76, 175, 80);
+            case PRECISION_BOOST:
+                return new Color(156, 39, 176);
+            case STRESS_BUFFER:
+                return new Color(33, 150, 243);
+            case TOOL_REPAIR_KIT:
+                return new Color(255, 152, 0);
+            case CURVATURE_BOOST:
+                return new Color(244, 67, 54);
+            default:
+                return new Color(150, 150, 150);
+        }
+    }
+
+    private void drawActiveBuffs(Graphics2D g2d) {
+        int curvatureBuff = gameLogic.getCurvatureBoostRemaining();
+        int stressBuff = gameLogic.getStressBufferRemaining();
+
+        if (curvatureBuff <= 0 && stressBuff <= 0) {
+            return;
+        }
+
+        int x = 50;
+        int y = 300;
+        int buffWidth = 150;
+        int buffHeight = 28;
+        int spacing = 5;
+
+        g2d.setColor(new Color(139, 69, 19));
+        g2d.setFont(new Font("SansSerif", Font.BOLD, 12));
+        g2d.drawString("当前增益:", x, y - 5);
+
+        int buffIndex = 0;
+        if (curvatureBuff > 0) {
+            int bx = x + buffIndex * (buffWidth + spacing);
+            drawBuffItem(g2d, bx, y, buffWidth, buffHeight, 
+                "✨ 精准润饰", "剩余 " + curvatureBuff + " 次", 
+                new Color(156, 39, 176));
+            buffIndex++;
+        }
+
+        if (stressBuff > 0) {
+            int bx = x + buffIndex * (buffWidth + spacing);
+            drawBuffItem(g2d, bx, y, buffWidth, buffHeight, 
+                "🛡️ 减压缓冲", "剩余 " + stressBuff + " 次", 
+                new Color(33, 150, 243));
+        }
+    }
+
+    private void drawBuffItem(Graphics2D g2d, int x, int y, int width, int height, 
+                                String name, String info, Color color) {
+        GradientPaint buffGradient = new GradientPaint(
+            x, y, brighterColor(color, 1.2f),
+            x, y + height, color
+        );
+        g2d.setPaint(buffGradient);
+        g2d.fillRoundRect(x, y, width, height, 8, 8);
+
+        g2d.setColor(darkerColor(color, 0.7f));
+        g2d.setStroke(new BasicStroke(2));
+        g2d.drawRoundRect(x, y, width, height, 8, 8);
+
+        g2d.setColor(Color.WHITE);
+        g2d.setFont(new Font("SansSerif", Font.BOLD, 12));
+        g2d.drawString(name, x + 8, y + 18);
+
+        g2d.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        g2d.setColor(new Color(230, 230, 255));
+        g2d.drawString(info, x + width - 65, y + 18);
     }
 
     private void drawParticles(Graphics2D g2d) {
